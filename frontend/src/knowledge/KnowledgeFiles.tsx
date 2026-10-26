@@ -104,12 +104,16 @@ function FileManager({ assistantId }: { assistantId: string }) {
         try {
           const data = await api.list()
           if (!active.signal.aborted) { setFiles(data); setVerified(true) }
-          if (action === 'upload' || action === 'remove' || action === 'refresh') {
-            const state = await preparationApi(store, assistantId, active.signal).status()
-            if (!active.signal.aborted) { setPreparation(state); setPreparationError('') }
-          }
         }
         catch { if (!active.signal.aborted) { setVerified(false); setError(previous => `${previous ? `${previous} ` : ''}Could not refresh files. Refresh the list before another operation.`) } }
+        if (action === 'upload' || action === 'remove' || action === 'refresh') {
+          try {
+            const state = await preparationApi(store, assistantId, active.signal).status()
+            if (!active.signal.aborted) { setPreparation(state); setPreparationError('') }
+          } catch (e) {
+            if (!active.signal.aborted) setPreparationError(knowledgeError(e))
+          }
+        }
       }
       locked.current = false
       if (!active.signal.aborted) {

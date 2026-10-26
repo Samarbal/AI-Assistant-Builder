@@ -48,7 +48,7 @@ test('mobile dialog traps focus, closes with Escape, and navigates', async ({ pa
   await expect(dialog).not.toBeVisible()
 })
 
-test('keyboard skip link and nested placeholder sections', async ({ page }) => {
+test('keyboard skip link and assistant section navigation', async ({ page }) => {
   await page.goto('/assistants/example/configuration')
   await expect(page.getByRole('heading', { name: 'Assistant configuration' })).toBeVisible()
   await page.keyboard.press('Tab')
@@ -58,5 +58,7 @@ test('keyboard skip link and nested placeholder sections', async ({ page }) => {
   await page.getByRole('link', { name: 'Knowledge', exact: true }).click()
   await expect(page).toHaveURL(/\/assistants\/example\/knowledge$/)
   await expect(page.getByRole('heading', { name: 'Knowledge files' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Publish Planned' })).toBeDisabled()
+  const assistantSections = page.getByRole('navigation', { name: 'Assistant sections' })
+  await expect(assistantSections.getByRole('link', { name: 'Publish', exact: true })).toHaveAttribute('href', '/assistants/example/publish')
+  await expect(assistantSections.getByRole('link', { name: 'Conversations', exact: true })).toHaveAttribute('href', '/assistants/example/conversations')
 })

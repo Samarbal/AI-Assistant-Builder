@@ -126,3 +126,31 @@ test('knowledge preparation is an explicit single-batch action with safe progres
   await expect(page.getByRole('button', { name: 'Continue preparation' })).toBeVisible()
   expect(prepareRequests).toBe(1)
 })
+
+test('file management remains available when preparation status is unavailable', async ({ page }) => {
+  await signedIn(page)
+  let files: KnowledgeFile[] = [knowledgeFile]
+  await page.route('**/api/assistants/example/playground/status', route => route.fulfill({ status: 503, json: { detail: { code: 'indexing_unavailable' } } }))
+  await page.route('**/api/assistants/example/knowledge-files**', async route => {
+    if (route.request().method() === 'DELETE') {
+      files = []
+      return route.fulfill({ status: 204 })
+    }
+    return route.fulfill({ json: files })
+  })
+
+  await page.goto('/assistants/example/knowledge')
+  await expect(page.getByRole('alert')).toContainText('Knowledge preparation failed')
+  await expect(page.getByText('1 of 5 files')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Remove Policies.pdf' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Browse files' })).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Remove Policies.pdf' }).click()
+  await page.getByRole('button', { name: 'Confirm removal' }).click()
+
+  await expect(page.getByText(/No knowledge files yet/)).toBeVisible()
+  await expect(page.getByText('0 of 5 files')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Browse files' })).toBeEnabled()
+  await expect(page.getByRole('alert')).toContainText('Knowledge preparation failed')
+  await expect(page.getByText(/Could not refresh files/)).toHaveCount(0)
+})

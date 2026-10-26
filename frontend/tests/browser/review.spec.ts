@@ -21,6 +21,10 @@ test('loading copy has intact punctuation', async ({ page }) => {
 
 test('knowledge navigation and controls work with keyboard at narrow width', async ({ page }) => {
   let removed = false
+  await page.route('**/api/assistants/example/playground/status', route => route.fulfill({ json: {
+    readiness: 'needs_preparation', operation_id: null, completed_chunks: 0, total_chunks: 3,
+    eligible_files: 1, next_action: 'prepare', reason: null,
+  } }))
   await page.route('**/knowledge-files**', route => {
     if (route.request().method() === 'DELETE') { removed = true; return route.fulfill({ status: 204 }) }
     return route.fulfill({ json: removed ? [] : [{ ...knowledgeFile, original_filename: `${'Long-business-document-'.repeat(5)}.pdf` }] })

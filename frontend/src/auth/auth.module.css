@@ -27,7 +27,7 @@
 .messages { display: grid; gap: 12px; }
 .security { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; text-align: center; }
 .footer { text-align: center; color: var(--color-muted); font-size: 11px; }
-@media (max-width: 1000px) { .welcome { padding: 32px; } .promise h2 { font-size: 32px; } .access { padding: 40px 32px; } }
+@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); } .welcome { padding: 32px; } .promise h2 { font-size: 32px; } .access { padding: 40px 32px; } }
 @media (max-width: 767px) {
   .layout { display: flex; flex-direction: column; }
   .welcome { padding: 24px; min-height: auto; }

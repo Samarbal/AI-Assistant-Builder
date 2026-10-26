@@ -93,6 +93,19 @@ describe('knowledge UX', () => {
     expect(screen.getByRole('button', { name: 'Download Pending.pdf' })).toBeDisabled()
     expect(screen.getByText(/Remove this attachment, then upload/)).toBeInTheDocument()
   })
+  it('keeps a successful file list usable when initial preparation status fails', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json([knowledgeFile]))
+      .mockResolvedValueOnce(json({ detail: { code: 'indexing_unavailable' } }, 503))
+    vi.stubGlobal('fetch', fetch); app(false)
+
+    expect(await screen.findByText('Policies.pdf')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Knowledge preparation failed')
+    expect(screen.getByRole('button', { name: 'Download Policies.pdf' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Remove Policies.pdf' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Browse files' })).toBeEnabled()
+    expect(screen.getByText('1 of 5 files')).toBeInTheDocument()
+  })
   it('rejects unsupported, empty, oversized and long filenames, accepting exactly 10 MB', () => {
     expect(validateFile(new File(['x'], 'x.doc'))).toContain('PDF or DOCX')
     expect(validateFile(new File([], 'x.pdf'))).toContain('non-empty')
@@ -135,6 +148,25 @@ describe('knowledge UX', () => {
     await screen.findByText(/No knowledge files yet/)
     expect(fetch.mock.calls[1][1].method).toBe('DELETE')
     expect(screen.getByRole('button', { name: 'Browse files' })).toBeEnabled()
+  })
+  it('keeps the reconciled file list valid when preparation status fails after removal', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(json([knowledgeFile]))
+      .mockResolvedValueOnce(json(prep('needs_preparation', 'prepare')))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(json([]))
+      .mockResolvedValueOnce(json({ detail: { code: 'indexing_unavailable' } }, 503))
+    vi.stubGlobal('fetch', fetch); app(false)
+    await screen.findByText('Text extracted')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Policies.pdf' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm removal' }))
+
+    expect(await screen.findByText(/No knowledge files yet/)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Knowledge preparation failed')
+    expect(screen.getByText('0 of 5 files')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Browse files' })).toBeEnabled()
+    expect(screen.queryByText(/Could not refresh files/)).not.toBeInTheDocument()
   })
   it('blocks operations if reconciliation fails after an uncertain upload', async () => {
     const fetch = vi.fn().mockResolvedValueOnce(json([])).mockRejectedValue(new TypeError('network'))
