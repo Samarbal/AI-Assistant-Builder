@@ -10,10 +10,11 @@ import { Link } from 'react-router'
 import { PublishPage } from '../publication/PublishPage'
 import { ConversationDetailPage, ConversationListPage } from '../conversations/ConversationPages'
 import { WidgetPage } from '../widget/WidgetPage'
+import { LandingPage } from '../landing/LandingPage'
 
 export function AppRoutes() {
   return <Routes>
-    <Route path="/" element={<main style={{ padding: 32 }}><h1>AI Assistant Builder</h1><p>Public landing page coming later.</p><Link to="/login">Log in</Link></main>} />
+    <Route path="/" element={<LandingPage />} />
     <Route path="login" element={<AuthPage key="login" mode="login" />} />
     <Route path="register" element={<AuthPage key="register" mode="register" />} />
     <Route path="widget" element={<WidgetPage />} />

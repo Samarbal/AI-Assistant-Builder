@@ -79,10 +79,14 @@ for (const width of [320, 390, 1440]) {
   })
 }
 
-test('root is reserved and development preview is independent of authentication', async ({ page }) => {
+test('public landing page links to auth and development preview remains independent', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByText('Public landing page coming later.')).toBeVisible()
-  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: /Your customers have questions/ })).toBeVisible()
+  await page.getByRole('banner').getByRole('link', { name: 'Login', exact: true }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.goto('/')
+  await page.getByRole('banner').getByRole('link', { name: 'Get Started', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/register$/)
   await page.goto('/dev/dashboard')
   await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Create assistant' }).first().click()

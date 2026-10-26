@@ -17,7 +17,7 @@ describe('UI-02 shell routes', () => {
   beforeEach(() => vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(JSON.stringify(url.endsWith('/assistants') || url.endsWith('/knowledge-files') ? [] : assistant)))))
   afterEach(() => vi.unstubAllGlobals())
   it.each([
-    ['/', 'AI Assistant Builder'], ['/assistants', 'Your assistants'], ['/assistants/new', 'Create an assistant'],
+    ['/assistants', 'Your assistants'], ['/assistants/new', 'Create an assistant'],
     ['/assistants/example/configuration', 'Assistant configuration'], ['/assistants/example/knowledge', 'Knowledge files'],
     ['/dev/dashboard', 'Dashboard'], ['/not-a-route', 'Page not found'],
   ])('renders %s as an honest placeholder', async (path, heading) => {
@@ -25,6 +25,12 @@ describe('UI-02 shell routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument()
     expect(screen.queryAllByRole('button', { name: /planned/i }).every(button => button.hasAttribute('disabled'))).toBe(true)
+  })
+  it('renders the public landing page without requiring authentication', () => {
+    render(<App path="/" />)
+    expect(screen.getByRole('heading', { level: 1, name: /Your customers have questions/ })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Login$/ }).every(link => link.getAttribute('href') === '/login')).toBe(true)
+    expect(screen.getAllByRole('link', { name: /^Get Started$/ }).some(link => link.getAttribute('href') === '/register')).toBe(true)
   })
   it('navigates to create without claiming a saved assistant', async () => {
     render(<App path="/assistants" />)
