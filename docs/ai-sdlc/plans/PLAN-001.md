@@ -11,17 +11,26 @@ Status: draft
 - This plan covers only the requirements and acceptance criteria in SPEC-001. Accepted ADR-001 through ADR-005 govern architecture; React/TypeScript/Vite and UI-02 were approved on 2026-10-14.
 - SPEC-001 and this plan intentionally remain draft during implementation, as explicitly authorized by the developer. Their draft status is not an implementation blocker.
 
-## Current sequence and dependencies (updated 2026-10-22)
+## Current sequence and dependencies (updated 2026-10-26)
 
-Phase 0 → Phase 1 → Phase 2 **completed** → **UI/UX Implementation Sprint (UI-02–05 implemented; UI-06 local review complete; live smoke test and human review pending)**
-→ Phase 3 **indexing, retrieval, RAG, and Playground implemented locally; final verification blocked by `generation_input_limit`**
-→ Phase 4 **P4-01 through P4-07 implemented and locally accepted** → Phase 5 **planned**.
+Phase 0 -> Phase 1 -> Phase 2 **completed** -> **UI/UX Implementation Sprint (UI-02 through UI-06 implemented locally; UI-06 live smoke-test gate remains separate)**
+-> Phase 3 **implemented; limited developer-reported live success, with reliability limitations recorded below**
+-> Phase 4 **P4-01 through P4-07 implemented and locally accepted** -> Phase 5 **in progress (P5-01 documentation reconciliation)**.
+
+Current documentation reconciliation (2026-10-26): UI stabilization and the
+Figma Landing Page are locally complete. Their commits `82b37f1` and `e05bb70`
+are on local `main` but have not been pushed; `origin/main` remains at
+`a581e23`, so local `main` is two commits ahead. Migration
+`0006_publication_budget` was separately authorized, applied to the development
+Supabase project, and post-verified at revision 0006. Phase 4 local acceptance
+is complete; controlled live-demo/deployment readiness remains deferred. Shared
+AI-budget dispatch remains a mandatory gate before unrestricted public launch.
 
 The developer requested a usable owner frontend before RAG/Playground. Existing
 phase numbers, requirements, acceptance criteria and accepted ADRs remain intact.
 UI-02 adds the frontend foundation. UI-03 adds Supabase Auth and protected owner
 navigation; UI-04 connects assistant workflows and UI-05 connects knowledge management.
-The root URL is reserved for future marketing. Review is required before UI-06.
+The root URL is reserved for future marketing. UI-06 adds publishing/history screens and the isolated widget; its live deployment smoke-test gate remains separate.
 See [UI-UX-SPRINT-001](UI-UX-SPRINT-001.md) for Figma review, API mapping, milestones,
 proposed dependencies, tests and decisions requiring review.
 
@@ -98,11 +107,11 @@ Tests and traceability: FR-003; AC-004, AC-005, AC-006, AC-007.
   functionality or unsupported backend endpoint is introduced.
 - Exit: reviewer accepts browser workflows, test results and learning report.
   Then resume Phase 3, including its unresolved provider/index validation items.
-- Planning estimate: 4–6 focused development days, subject to design/stack review;
+- Planning estimate: 4â€“6 focused development days, subject to design/stack review;
   re-baseline the original total schedule rather than silently compressing later work.
 
-Traceability: FR-001–003; AC-001–007; NFR-001–002 and AC-018 for implemented workflows.
-Future workflow acceptance remains owned by Phases 3–5.
+Traceability: FR-001â€“003; AC-001â€“007; NFR-001â€“002 and AC-018 for implemented workflows.
+Future workflow acceptance remains owned by Phases 3â€“5.
 
 ### Phase 3: Response orchestration and optional playground (5-6 days)
 
@@ -113,7 +122,7 @@ calibration succeeded with four known-answer and three unknown-answer questions;
 the local `RETRIEVAL_MIN_SIMILARITY` is `0.30347`. A developer-reported live
 frontend smoke test completed six consecutive Playground requests with HTTP 200.
 This is limited verification, not evidence of broader reliability. Known
-limitations include approximately 9–14 second Playground latency, no semantic
+limitations include approximately 9â€“14 second Playground latency, no semantic
 entailment guarantee from citation validation, and skipped PostgreSQL integration
 tests when dedicated database configuration is unavailable. Metadata-only
 `generation_input_limit` diagnostics now identify the rejecting stage and guard;
@@ -136,13 +145,13 @@ contract source; do not create another parallel implementation plan.
 
 | Task | Deliverable and verification | Traceability |
 | --- | --- | --- |
-| 1 — contracts/provider validation | Independent-turn requests, readiness/failure rules, bilingual synthetic fixtures, offline oracle checks; conditional synthetic-only provider smoke test | AC-008/009/017/018 |
-| 2 — deterministic chunking | Persisted text as input; token-aware 600/100 chunks, stable offsets/IDs, Unicode/Arabic cases, resource-limit rejection without silent truncation | AC-008/017 |
-| 3 — additive schema/repositories | Index versions, owned chunks, active reference and budget-attempt ledger; dimension validated first; runtime-role RLS, concurrent claims, atomic activation/rollback; recovery baseline/reference review | AC-008; ADR-001/003/004 |
-| 4 — preparation/embedding | Recommended explicit bounded preparation batches, persisted leases/idempotency, no SQL transaction across external I/O; test crashes, late responses, quota exhaustion, source changes, incompatible reindex | AC-008/017/018 |
-| 5 — retrieval/generation | Exact cosine top-five, calibrated boundary, source-validated citations, no generator call for insufficient evidence; provider mocks and approved live synthetic checks | AC-008/009/017 |
-| 6 — Playground UI/API | Current saved draft on every independent turn, readiness, preparation progress, safe errors, session isolation; no publishing/history | AC-008/009/018 |
-| 7 — release review | Approved migration preflight, real PostgreSQL role/RLS checks, bounded two-owner integration verification, learning review | All above |
+| 1 â€” contracts/provider validation | Independent-turn requests, readiness/failure rules, bilingual synthetic fixtures, offline oracle checks; conditional synthetic-only provider smoke test | AC-008/009/017/018 |
+| 2 â€” deterministic chunking | Persisted text as input; token-aware 600/100 chunks, stable offsets/IDs, Unicode/Arabic cases, resource-limit rejection without silent truncation | AC-008/017 |
+| 3 â€” additive schema/repositories | Index versions, owned chunks, active reference and budget-attempt ledger; dimension validated first; runtime-role RLS, concurrent claims, atomic activation/rollback; recovery baseline/reference review | AC-008; ADR-001/003/004 |
+| 4 â€” preparation/embedding | Recommended explicit bounded preparation batches, persisted leases/idempotency, no SQL transaction across external I/O; test crashes, late responses, quota exhaustion, source changes, incompatible reindex | AC-008/017/018 |
+| 5 â€” retrieval/generation | Exact cosine top-five, calibrated boundary, source-validated citations, no generator call for insufficient evidence; provider mocks and approved live synthetic checks | AC-008/009/017 |
+| 6 â€” Playground UI/API | Current saved draft on every independent turn, readiness, preparation progress, safe errors, session isolation; no publishing/history | AC-008/009/018 |
+| 7 â€” release review | Approved migration preflight, real PostgreSQL role/RLS checks, bounded two-owner integration verification, learning review | All above |
 
 Phase 3 implementation update (2026-10-21): indexing persistence and the bounded
 indexing service are implemented locally. The authenticated owner API now exposes
@@ -170,7 +179,7 @@ embeddings, credentials, and generated answers. Limits and response behavior are
 unchanged. Focused tests passed (66); the full offline backend suite passed (422)
 with 28 PostgreSQL integration tests skipped because dedicated PostgreSQL test
 configuration was unavailable. The known six-request HTTP 200 smoke result and
-9–14 second latency are developer-reported; no live provider or database request
+9â€“14 second latency are developer-reported; no live provider or database request
 was made for this update. Phase 3 implementation is complete for review, with
 broader reliability, latency improvement, and semantic entailment verification
 remaining limitations rather than claims of production readiness. If
@@ -196,7 +205,7 @@ OpenAI-compatible means a particular model is available.
 Task 2 gate: GO only for offline chunking work after human review and tokenizer
 selection/justification; NO-GO for provider-backed indexing, dimension-specific
 migration or production deployment until provider validation passes. The original
-5–6 day estimate is not a validated estimate for the expanded indexing work.
+5â€“6 day estimate is not a validated estimate for the expanded indexing work.
 
 Task 1 local verification (2026-10-20):
 `python -m pytest tests/test_phase3_contracts.py -q -p no:cacheprovider`
@@ -588,7 +597,8 @@ public chat remains disabled until the separately reviewed deployment configurat
 and operational gates pass. Shared durable AI-budget dispatch remains deferred and
 mandatory before unrestricted public launch.
 
-Next-session checklist, in priority order:
+Historical next-session checklist (superseded by the 2026-10-24 acceptance
+follow-up and current reconciliation below):
 
 1. Resolve the Playwright shutdown issue and obtain a clean suite exit.
 2. Run the controlled full browser flow above with the server-side gate restricted to the two approved testers; verify owner history and host-visible network data.
@@ -604,25 +614,19 @@ new schema. Do not garbage-collect old snapshots in this phase.
 
 Approval and verification gates:
 
-1. Close the two outstanding P4-07 acceptance gaps: clean Playwright suite exit and
-   the integrated owner-publish-to-widget-chat-to-history browser journey.
-2. Before a controlled live demo, obtain separate explicit approval. Verify the actual
-   target database roles/RLS, exact widget/API origins, TLS/CSP, and server-side gate
-   for no more than the two authorized testers. Keep public chat disabled until checks
-   pass.
-3. Shared durable AI-budget dispatch remains deferred for the limited demo and is a
-   mandatory gate before unrestricted public launch. Confirm provider pricing and
-   operational limits before enabling any live provider path.
-4. After acceptance, complete the required Phase 4 learning review and record the
-   final human review. Live migration, deployment, and paid provider smoke tests each
-   require separate explicit approval.
+The clean Playwright exit and integrated owner-publish-to-widget-chat-to-history
+journey were subsequently verified locally in the P4-07 acceptance follow-up
+below. The remaining live-demo/deployment and unrestricted-launch gates are
+listed in the current status reconciliation below.
 
 Security references: [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
 and [MDN CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS).
 
 ### Phase 5: Hardening and MVP acceptance (3-4 days)
 
-Status: planned; follows Phase 4 and includes full frontend/backend regression.
+Status: in progress with P5-01 documentation reconciliation; the remaining
+hardening and MVP acceptance work is not yet complete. Phase 5 may proceed locally
+while the controlled Phase 4 live demo remains deferred.
 
 Required MVP work:
 
@@ -633,6 +637,50 @@ Required MVP work:
 - Confirm that excluded features have not entered the MVP: platform-specific integrations, advanced analytics, search, export, sentiment analysis, visitor identification, automated evaluation, or provider/infrastructure commitments.
 
 Tests and traceability: all requirements and AC-001 through AC-018, with particular emphasis on NFR-001 through NFR-004.
+
+#### Current status reconciliation (2026-10-26)
+
+- Phase 4 P4-01 through P4-07 is locally accepted. The Playwright shutdown issue
+  and the integrated owner-publish -> external-origin widget -> gated chat ->
+  owner-history journey are closed locally; see the P4-07 acceptance follow-up.
+- Migration `0006_publication_budget` was applied to the development Supabase
+  database after a separately authorized preflight. The migration readiness
+  report records the local non-superuser migration tests and live
+  post-migration verification. This historical deployment does not authorize
+  further live changes.
+- UI stabilization and the Figma Landing Page are locally completed. The latest
+  frontend verification reported 73 unit/component tests and 36 browser tests
+  passing, with lint, TypeScript, and build checks passing. The commits are local:
+  `82b37f1` (UI stabilization) and `e05bb70` (Landing Page). At this review,
+  `origin/main` is `a581e23` and local `main` is two commits ahead; neither UI
+  commit has been pushed.
+- The controlled live demo remains deferred: hosting/proxy and origin settings,
+  the server-side two-tester gate, production runtime configuration, and a
+  separately approved live end-to-end smoke test still need review. Public chat
+  remains disabled by default.
+- Shared durable AI-budget dispatch is not integrated into provider dispatch.
+  Keep it as a mandatory gate before unrestricted public launch; the P4-02
+  accounting schema/functions alone are not an enforced global spending limit.
+
+Remaining Phase 5 work, in priority order:
+
+1. Run the complete local backend and frontend acceptance suites, including real
+   PostgreSQL owner-isolation/RLS tests, and report skipped tests separately.
+2. Complete the local end-to-end acceptance path across owner creation/configuration,
+   knowledge upload and preparation, Playground, publishing, widget chat, and owner
+   history; use disposable data and mocked AI providers where provider behavior is
+   not the subject of the test.
+3. Exercise failure paths for extraction, retrieval, provider availability,
+   publishing, embedding, and conversation persistence; verify safe user feedback
+   and no false success claims.
+4. Review owner/public authorization, RLS and runtime grants, file/input validation,
+   secret handling, and sensitive logging; confirm excluded product scope remains
+   excluded.
+5. Keep live demo/deployment review separate from local Phase 5 acceptance. Before
+   any live enablement, verify hosting origins/proxy/CSP, runtime secrets and roles,
+   the two-tester access gate, and an approved bounded operational cost plan. Before
+   unrestricted public launch, integrate and verify shared atomic AI-budget dispatch,
+   pricing/quota controls, and cross-instance abuse limits.
 
 ## Requirement and acceptance-criterion coverage
 

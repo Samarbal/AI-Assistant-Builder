@@ -1276,3 +1276,19 @@ turn after republishing: old conversations remain associated with their original
 snapshot, while new conversations show the newly active version. No migration was
 required. P4-05 has local tests only and awaits human review; its successful local
 verification is recorded in PLAN-001.
+
+### Phase 4 current implementation status (2026-10-26)
+
+The preceding P4 contract sections define the approved behavior and retain their
+historical task-time notes. Current implementation status is recorded in
+[PLAN-001](../plans/PLAN-001.md): P4-01 through P4-07 are locally accepted,
+including the clean Playwright exit and integrated owner-publish-to-widget-chat-
+to-history journey. Migration `0006_publication_budget` was subsequently applied
+to the development Supabase database under separate authorization; see
+[Migration 0006 readiness and execution evidence](PHASE-4-MIGRATION-0006-READINESS.md).
+
+This status does not mean the controlled live demo or deployment has been
+completed. Public chat remains disabled by default, the two-tester gate and
+hosting/origin configuration require a separate live readiness review, and
+shared AI-budget dispatch remains a mandatory prerequisite before unrestricted
+public launch.

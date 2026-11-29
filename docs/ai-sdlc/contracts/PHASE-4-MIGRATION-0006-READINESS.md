@@ -6,10 +6,11 @@ Read-only live preflight follow-up: 2026-10-26
 
 ## Status
 
-Migration `0006_publication_budget` is corrected and verified in a disposable
-local PostgreSQL environment. No live Supabase connection or change was made by
-this review. Recommendation: **conditional GO for a separately authorized live
-preflight and migration**, not authorization to apply it.
+Migration `0006_publication_budget` passed disposable local PostgreSQL
+verification and was subsequently applied to the development Supabase project
+under separate explicit authorization. The execution and post-migration checks
+are recorded in the 2026-10-26 execution addendum below. No further live change is
+authorized by this record.
 
 ## Root cause and correction
 
@@ -117,3 +118,20 @@ version described in the local PostgreSQL verification above; no migration or
 database object was changed during preflight. The preflight was read-only and
 does not itself authorize or apply the migration. Re-run the preflight
 immediately before any separately approved execution.
+
+## Authorized execution and verification update (2026-10-26)
+
+After the read-only preflight, the developer explicitly authorized applying only
+`0006_publication_budget`. The migration ran from `0005_batch_idem_grant` and
+completed successfully. Post-migration verification reported revision
+`0006_publication_budget` and confirmed the required publication/accounting
+objects, function ownership and grants, runtime roles, forced-RLS policies, and
+restricted runtime permissions. The existing assistant, knowledge, and indexing
+data was preserved; no destructive operation or unrelated migration was run.
+The implementation was not deployed as part of the migration execution, and
+public chat and shared budget dispatch were not enabled.
+
+This is historical evidence for the development Supabase database, not a
+statement that another environment is migrated or that live-demo deployment is
+ready. Repeat a read-only environment-specific preflight and obtain explicit
+authorization before applying migrations or changing any other live resource.
